@@ -1,0 +1,153 @@
+// ============================================================
+// js/dashboard.js - Dashboard page logic
+// ============================================================
+
+const API = 'http://localhost:3000/api';
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Show a toast notification
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const icons = { success: 'bi-check-circle-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
+  const toast = document.createElement('div');
+  toast.className = `toast-msg ${type}`;
+  toast.innerHTML = `<i class="bi ${icons[type] || icons.info}"></i> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  return new Date(dateStr).toLocaleDateString('en-IN', {
+    day: '2-digit', month: 'short',
+    hour: '2-digit', minute: '2-digit', hour12: true
+  });
+}
+
+function formatNumber(n) {
+  return Number(n).toLocaleString('en-IN');
+}
+
+// Load dashboard statistics from the API
+async function loadDashboard() {
+  try {
+    const res  = await fetch(`${API}/dashboard/stats`);
+    const data = await res.json();
+
+    if (!data.success) throw new Error(data.message);
+
+    const s = data.data.stats;
+
+    // Build stat cards (3 per row on desktop so labels and values never truncate)
+    document.getElementById('stats-row').innerHTML = `
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="bi bi-people-fill"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value">${formatNumber(s.total_customers)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="bi bi-cart-fill"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Purchases</div>
+            <div class="stat-value">${formatNumber(s.total_purchases)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="bi bi-coin"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Points Earned</div>
+            <div class="stat-value">${formatNumber(s.total_points_earned)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="bi bi-ticket-perforated-fill"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Points Redeemed</div>
+            <div class="stat-value">${formatNumber(s.total_points_redeemed)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="bi bi-gift-fill"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Active Rewards</div>
+            <div class="stat-value">${formatNumber(s.total_active_rewards)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="stat-card">
+          <div class="stat-icon indigo"><i class="bi bi-currency-rupee"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">₹${formatNumber(Math.floor(s.total_purchase_amount))}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Recent transactions table
+    const txBody = document.getElementById('recent-tx-body');
+    if (data.data.recentTransactions.length === 0) {
+      txBody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox"></i><p>No transactions yet</p></div></td></tr>`;
+    } else {
+      txBody.innerHTML = data.data.recentTransactions.map(tx => {
+        const typeClass = tx.type === 'EARN' ? 'earn' : tx.type === 'REDEEM' ? 'redeem' : 'adjust';
+        const displayType = tx.type === 'ADMIN_ADJUSTMENT' ? 'ADJUST' : tx.type;
+        return `
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2 text-nowrap">
+              <div class="avatar">${tx.customer_name.charAt(0)}</div>
+              <span class="fw-semibold text-dark">${tx.customer_name}</span>
+            </div>
+          </td>
+          <td><span class="badge-${typeClass}">${displayType}</span></td>
+          <td class="${tx.points > 0 ? 'text-success' : 'text-danger'} fw-bold text-nowrap">${tx.points > 0 ? '+' : ''}${tx.points}</td>
+          <td class="text-muted text-truncate" style="max-width:180px;" title="${tx.description}">${tx.description}</td>
+          <td class="text-muted text-nowrap">${formatDate(tx.created_at)}</td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    // Recent purchases
+    const purchaseBody = document.getElementById('recent-purchases-body');
+    if (data.data.recentPurchases.length === 0) {
+      purchaseBody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="bi bi-inbox"></i><p>No purchases yet</p></div></td></tr>`;
+    } else {
+      purchaseBody.innerHTML = data.data.recentPurchases.map(p => `
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2 text-nowrap">
+              <div class="avatar">${p.customer_name.charAt(0)}</div>
+              <span class="fw-semibold text-dark">${p.customer_name}</span>
+            </div>
+          </td>
+          <td class="fw-bold text-nowrap">₹${formatNumber(p.amount)}</td>
+          <td><span class="badge-earn text-nowrap">+${p.points_earned} pts</span></td>
+          <td class="text-muted text-nowrap">${formatDate(p.purchase_date)}</td>
+        </tr>
+      `).join('');
+    }
+
+  } catch (err) {
+    showToast('Failed to load dashboard: ' + err.message, 'error');
+    console.error(err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadDashboard);

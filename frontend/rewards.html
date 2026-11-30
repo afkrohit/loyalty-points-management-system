@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewards – Loyalty Points Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏆</div>
+      <h5>Loyalty Points<br>Management System</h5>
+      <small>B.Tech Project — Oracle Lab</small>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main</div>
+      <a href="index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="customers.html"><i class="bi bi-people-fill"></i> Customers</a>
+      <a href="purchases.html"><i class="bi bi-cart-fill"></i> Purchases</a>
+      <div class="nav-label">Points & Rewards</div>
+      <a href="points.html"><i class="bi bi-coin"></i> Points History</a>
+      <a href="rewards.html" class="active"><i class="bi bi-gift-fill"></i> Rewards</a>
+      <a href="redemptions.html"><i class="bi bi-ticket-perforated-fill"></i> Redemptions</a>
+    </nav>
+    <div class="sidebar-footer"><i class="bi bi-database-fill"></i> MySQL 8 &nbsp;|&nbsp; Node.js + Express</div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <button class="btn btn-sm d-md-none me-2" onclick="toggleSidebar()"><i class="bi bi-list fs-5"></i></button>
+      <div><h1>Rewards</h1><div class="breadcrumb">Manage loyalty rewards catalog</div></div>
+      <div class="ms-auto">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRewardModal">
+          <i class="bi bi-plus-circle-fill me-2"></i>Add Reward
+        </button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="bi bi-gift-fill text-primary me-2"></i>All Rewards</span>
+          <button class="btn btn-sm btn-outline-primary" onclick="loadRewards()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="loyalty-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Reward Name</th>
+                  <th>Description</th>
+                  <th>Points Required</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rewards-tbody">
+                <tr><td colspan="7" class="text-center py-4"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Reward Modal -->
+<div class="modal fade" id="addRewardModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-gift-fill text-primary me-2"></i>Add New Reward</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Reward Name *</label>
+          <input type="text" class="form-control" id="add-reward-name" placeholder="e.g. Coffee Voucher">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" id="add-reward-desc" rows="2" placeholder="Short description of the reward"></textarea>
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Points Required *</label>
+            <input type="number" class="form-control" id="add-reward-points" placeholder="e.g. 100" min="1">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Stock Quantity *</label>
+            <input type="number" class="form-control" id="add-reward-stock" placeholder="e.g. 50" min="0">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="addReward()">
+          <i class="bi bi-check-lg me-1"></i>Add Reward
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Reward Modal -->
+<div class="modal fade" id="editRewardModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil-fill text-warning me-2"></i>Edit Reward</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-reward-id">
+        <div class="mb-3">
+          <label class="form-label">Reward Name *</label>
+          <input type="text" class="form-control" id="edit-reward-name">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" id="edit-reward-desc" rows="2"></textarea>
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Points Required *</label>
+            <input type="number" class="form-control" id="edit-reward-points" min="1">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Stock *</label>
+            <input type="number" class="form-control" id="edit-reward-stock" min="0">
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="edit-reward-active">
+            <label class="form-check-label form-label" for="edit-reward-active">Active (visible for redemption)</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-warning" onclick="updateReward()">
+          <i class="bi bi-check-lg me-1"></i>Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/rewards.js"></script>
+</body>
+</html>

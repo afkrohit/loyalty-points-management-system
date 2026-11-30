@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purchases – Loyalty Points Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏆</div>
+      <h5>Loyalty Points<br>Management System</h5>
+      <small>B.Tech Project — Oracle Lab</small>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main</div>
+      <a href="index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="customers.html"><i class="bi bi-people-fill"></i> Customers</a>
+      <a href="purchases.html" class="active"><i class="bi bi-cart-fill"></i> Purchases</a>
+      <div class="nav-label">Points & Rewards</div>
+      <a href="points.html"><i class="bi bi-coin"></i> Points History</a>
+      <a href="rewards.html"><i class="bi bi-gift-fill"></i> Rewards</a>
+      <a href="redemptions.html"><i class="bi bi-ticket-perforated-fill"></i> Redemptions</a>
+    </nav>
+    <div class="sidebar-footer"><i class="bi bi-database-fill"></i> MySQL 8 &nbsp;|&nbsp; Node.js + Express</div>
+  </aside>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <button class="btn btn-sm d-md-none me-2" onclick="toggleSidebar()"><i class="bi bi-list fs-5"></i></button>
+      <div><h1>Purchases</h1><div class="breadcrumb">Record purchases and earn loyalty points automatically</div></div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="row g-3 mb-4">
+
+        <!-- Purchase Form -->
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header">
+              <span class="card-title"><i class="bi bi-cart-plus-fill text-success me-2"></i>Record New Purchase</span>
+            </div>
+            <div class="card-body">
+
+              <div class="info-banner mb-3">
+                <i class="bi bi-info-circle-fill"></i>
+                <span><strong>Points Rule:</strong> 1 point per completed Rs. 100 spent. e.g. Rs. 350 → 3 points.</span>
+              </div>
+
+              <form id="purchaseForm">
+                <div class="mb-3">
+                  <label class="form-label">Select Customer *</label>
+                  <select class="form-select" id="purchase-customer" required onchange="loadCustomerBalance()">
+                    <option value="">-- Choose Customer --</option>
+                  </select>
+                </div>
+                <div class="mb-1" id="balance-display" style="display:none">
+                  <span class="points-badge"><i class="bi bi-coin"></i> <span id="balance-val">0</span> pts current balance</span>
+                </div>
+                <div class="mb-3 mt-2">
+                  <label class="form-label">Purchase Amount (Rs.) *</label>
+                  <input type="number" class="form-control" id="purchase-amount"
+                         placeholder="e.g. 1500" min="1" step="0.01" oninput="previewPoints()" required>
+                  <div class="form-text" id="points-preview"></div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Notes (optional)</label>
+                  <input type="text" class="form-control" id="purchase-notes" placeholder="e.g. Grocery shopping">
+                </div>
+                <button type="button" class="btn btn-success w-100" onclick="recordPurchase()">
+                  <i class="bi bi-check-circle-fill me-2"></i>Record Purchase & Credit Points
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Purchases Table -->
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="bi bi-list-ul text-primary me-2"></i>All Purchases</span>
+              <button class="btn btn-sm btn-outline-primary" onclick="loadPurchases()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="loyalty-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Customer</th>
+                      <th>Amount (Rs.)</th>
+                      <th>Points Earned</th>
+                      <th>Notes</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="purchases-tbody">
+                    <tr><td colspan="6" class="text-center py-4"><div class="spinner"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/purchases.js"></script>
+</body>
+</html>
