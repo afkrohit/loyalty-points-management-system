@@ -4,8 +4,17 @@
 
 const API = '/api';
 
-function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('open');
+// Update backend connection status
+function updateSystemStatus(isOnline) {
+  const status = document.getElementById('system-status');
+
+  if (isOnline) {
+    status.className = 'badge bg-success px-3 py-2';
+    status.textContent = '🟢 System Online';
+  } else {
+    status.className = 'badge bg-danger px-3 py-2';
+    status.textContent = '🔴 System Offline';
+  }
 }
 
 // Show a toast notification
@@ -78,6 +87,7 @@ async function loadDashboard() {
   const data = await res.json();
 
     if (!data.success) throw new Error(data.message);
+    updateSystemStatus(true);
 
     const s = data.data.stats;
 
@@ -185,6 +195,7 @@ async function loadDashboard() {
     }
 
   } catch (err) {
+    updateSystemStatus(false);
   const statsRow = document.getElementById('stats-row');
 
   statsRow.innerHTML = `
