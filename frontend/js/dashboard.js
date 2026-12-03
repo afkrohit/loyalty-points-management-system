@@ -201,5 +201,24 @@ async function loadDashboard() {
   console.error(err);
 }
 }
+// Refresh dashboard without reloading the page
+async function refreshDashboard() {
+  const button = document.getElementById('refresh-dashboard');
 
+  button.disabled = true;
+  button.innerHTML = `
+    <span class="spinner-border spinner-border-sm me-1"></span>
+    Refreshing...
+  `;
+
+  try {
+    await loadDashboard();
+  } finally {
+    button.disabled = false;
+    button.innerHTML = `
+      <i class="bi bi-arrow-clockwise me-1"></i>
+      Refresh
+    `;
+  }
+}
 document.addEventListener('DOMContentLoaded', loadDashboard);
