@@ -58,6 +58,16 @@ function escapeHTML(value) {
 
 // Load dashboard statistics from the API
 async function loadDashboard() {
+      const statsRow = document.getElementById('stats-row');
+
+    statsRow.innerHTML = `
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mt-2">Loading dashboard data...</p>
+      </div>
+    `;
   try {
     const res = await fetch(`${API}/dashboard/stats`);
 
@@ -175,9 +185,21 @@ async function loadDashboard() {
     }
 
   } catch (err) {
-    showToast('Failed to load dashboard: ' + err.message, 'error');
-    console.error(err);
-  }
+  const statsRow = document.getElementById('stats-row');
+
+  statsRow.innerHTML = `
+    <div class="col-12 text-center py-4">
+      <i class="bi bi-exclamation-circle text-danger fs-2"></i>
+      <p class="text-muted mt-2">Unable to load dashboard data.</p>
+      <button class="btn btn-primary btn-sm" onclick="loadDashboard()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Try Again
+      </button>
+    </div>
+  `;
+
+  showToast('Failed to load dashboard: ' + err.message, 'error');
+  console.error(err);
+}
 }
 
 document.addEventListener('DOMContentLoaded', loadDashboard);
