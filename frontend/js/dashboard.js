@@ -2,19 +2,35 @@
 // js/dashboard.js - Dashboard page logic
 // ============================================================
 
-const API = 'http://localhost:3000/api';
+const API = '/api';
 
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
 }
 
 // Show a toast notification
+
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
-  const icons = { success: 'bi-check-circle-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
+
+  const icons = {
+    success: 'bi-check-circle-fill',
+    error: 'bi-x-circle-fill',
+    info: 'bi-info-circle-fill'
+  };
+
   const toast = document.createElement('div');
   toast.className = `toast-msg ${type}`;
-  toast.innerHTML = `<i class="bi ${icons[type] || icons.info}"></i> ${message}`;
+
+  const icon = document.createElement('i');
+  icon.className = `bi ${icons[type] || icons.info}`;
+
+  const text = document.createElement('span');
+  text.textContent = String(message);
+
+  toast.appendChild(icon);
+  toast.appendChild(text);
+
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 4000);
 }
@@ -30,12 +46,26 @@ function formatDate(dateStr) {
 function formatNumber(n) {
   return Number(n).toLocaleString('en-IN');
 }
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
 
 // Load dashboard statistics from the API
 async function loadDashboard() {
   try {
-    const res  = await fetch(`${API}/dashboard/stats`);
-    const data = await res.json();
+    const res = await fetch(`${API}/dashboard/stats`);
+
+  if (!res.ok) {
+    throw new Error(`Server error: ${res.status}`);
+  }
+
+  const data = await res.json();
 
     if (!data.success) throw new Error(data.message);
 
@@ -106,18 +136,18 @@ async function loadDashboard() {
     } else {
       txBody.innerHTML = data.data.recentTransactions.map(tx => {
         const typeClass = tx.type === 'EARN' ? 'earn' : tx.type === 'REDEEM' ? 'redeem' : 'adjust';
-        const displayType = tx.type === 'ADMIN_ADJUSTMENT' ? 'ADJUST' : tx.type;
+       const displayType = escapeHTML(tx.type === 'ADMIN_ADJUSTMENT' ? 'ADJUST' : tx.type);
         return `
         <tr>
           <td>
             <div class="d-flex align-items-center gap-2 text-nowrap">
-              <div class="avatar">${tx.customer_name.charAt(0)}</div>
-              <span class="fw-semibold text-dark">${tx.customer_name}</span>
+              <div class="avatar">${escapeHTML(tx.customer_name.charAt(0))}</div>
+              <span class="fw-semibold text-dark">${escapeHTML(tx.customer_name)}</span>
             </div>
           </td>
           <td><span class="badge-${typeClass}">${displayType}</span></td>
           <td class="${tx.points > 0 ? 'text-success' : 'text-danger'} fw-bold text-nowrap">${tx.points > 0 ? '+' : ''}${tx.points}</td>
-          <td class="text-muted text-truncate" style="max-width:180px;" title="${tx.description}">${tx.description}</td>
+          <td class="text-muted text-truncate" style="max-width:180px;" title="${escapeHTML(tx.description)}">${escapeHTML(tx.description)}</td>
           <td class="text-muted text-nowrap">${formatDate(tx.created_at)}</td>
         </tr>
       `;
@@ -133,8 +163,8 @@ async function loadDashboard() {
         <tr>
           <td>
             <div class="d-flex align-items-center gap-2 text-nowrap">
-              <div class="avatar">${p.customer_name.charAt(0)}</div>
-              <span class="fw-semibold text-dark">${p.customer_name}</span>
+              <div class="avatar">${escapeHTML(p.customer_name.charAt(0))}</div>
+              <span class="fw-semibold text-dark">${escapeHTML(p.customer_name)}</span>
             </div>
           </td>
           <td class="fw-bold text-nowrap">₹${formatNumber(p.amount)}</td>
