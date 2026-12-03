@@ -41,9 +41,24 @@
         <h1>Dashboard</h1>
         <div class="breadcrumb">Overview of all system activity</div>
       </div>
-      <div class="ms-auto">
-        <span class="badge bg-success px-3 py-2">🟢 System Online</span>
-      </div>
+      <div class="ms-auto d-flex align-items-center gap-3">
+  <button
+    class="btn btn-outline-primary btn-sm"
+    id="refresh-dashboard"
+    onclick="refreshDashboard()"
+    title="Refresh dashboard data"
+  >
+    <i class="bi bi-arrow-clockwise me-1"></i>
+    Refresh
+  </button>
+
+  <span
+  class="badge bg-warning px-3 py-2"
+  id="system-status"
+>
+  🟡 Checking...
+</span>
+</div>
     </div>
 
     <div class="page-body">
